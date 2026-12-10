@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru" data-type="software">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="Tongue — тренажёр английского: интервальные повторения слов, все 12 времён, речевая практика с распознаванием голоса, аудирование и чтение.">
+<title>Tongue — английский, который остаётся в голове</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#0a0a0a;--surface:#141414;--raise:#1f1f1f;--ink:#f5f5f5;--muted:#8a8a8a;
+--accent:#ffffff;--accent-ink:#0a0a0a;--action:#d4d4d4;--warn:#e5e5e5;--bad:#a3a3a3;--good:#ffffff;
+--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.18);--r-md:12px;--r-lg:18px;
+--font-text:"Golos Text",system-ui,-apple-system,sans-serif;
+--font-display:"Unbounded","Golos Text",sans-serif;
+--font-mono:"JetBrains Mono",ui-monospace,"Cascadia Code",monospace;
+--ease:cubic-bezier(.2,.7,.2,1);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-text);font-size:16px;line-height:1.55;letter-spacing:-.005em;-webkit-tap-highlight-color:transparent;min-height:100vh;overflow-x:hidden}
+::selection{background:#fff;color:#000}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:8px 14px;border-radius:8px;z-index:99}
+.skip:focus{left:8px}
+.num{font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+h1,h2{text-wrap:balance;font-family:var(--font-display);font-weight:700;letter-spacing:-.01em}
+h3{text-wrap:balance;font-weight:700}
+p{text-wrap:pretty}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#111,#0a0a0a)}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 10px 18px;font-family:var(--font-display);font-weight:900;font-size:16px;letter-spacing:.04em;text-transform:uppercase}
+.logo .dot{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:#fff;color:#000}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:var(--r-md);color:var(--muted);font-weight:600;font-size:14.5px;text-align:left;transition:background-color .18s var(--ease),color .18s var(--ease),transform .18s var(--ease)}
+.nav-btn:hover{background:var(--raise);color:var(--ink);transform:translateY(-1px)}
+.nav-btn[aria-current="page"]{background:var(--raise);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.nav-btn .ic{width:19px;height:19px;flex:none}
+.side-foot{margin-top:auto;padding:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.main{min-width:0;padding:26px clamp(16px,4vw,44px) 90px}
+.wrap{max-width:920px;margin:0 auto}
+.tabbar{display:none}
+@media(max-width:860px){
+.app{grid-template-columns:1fr}.side{display:none}
+.main{padding:18px 16px calc(84px + env(safe-area-inset-bottom))}
+.tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(20,20,20,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+.tabbar .nav-btn{flex-direction:column;gap:3px;font-size:10.5px;padding:6px 8px;width:auto}
+.tabbar .nav-btn .ic{width:21px;height:21px}}
+.topline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.stat-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-family:var(--font-mono);font-size:12.5px;font-weight:600}
+.stat-chip .ic{width:16px;height:16px;color:#fff}
+.greet{margin-right:auto}
+.greet h1{font-size:clamp(20px,2.6vw,25px);text-transform:uppercase;letter-spacing:.02em;font-weight:900}
+.greet p{color:var(--muted);font-size:14px}
+.grid{display:grid;gap:14px}
+.grid.cols2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+button.card,a.card{transition:transform .18s var(--ease),border-color .18s var(--ease);display:block;text-align:left;width:100%;text-decoration:none}
+button.card:hover,a.card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.card h3{font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:9px;font-family:var(--font-text)}
+.card h3 .ic{width:19px;height:19px;color:#d4d4d4}
+.card .sub{color:var(--muted);font-size:13.5px}
+.eyebrow{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.section-title{font-size:17px;margin:30px 0 14px;display:flex;align-items:center;gap:10px;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.section-title .ic{width:20px;height:20px;color:#d4d4d4}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:10px;font-family:var(--font-text);font-weight:700;font-size:15px;letter-spacing:.01em;background:#fff;color:#0a0a0a;transition:transform .15s var(--ease),filter .15s var(--ease),background-color .15s var(--ease)}
+.btn:hover{filter:brightness(.92);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn.ghost{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover{background:#262626;filter:none}
+.btn.small{padding:8px 14px;font-size:13.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn .ic{width:17px;height:17px}
+.bar{height:8px;border-radius:99px;background:var(--raise);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .5s var(--ease)}
+.screen{display:none;animation:enter .45s var(--ease)}
+.screen.on{display:block}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.trainer{max-width:640px;margin:0 auto}
+.tr-top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.tr-top .bar{flex:1}
+.tr-count{font-family:var(--font-mono);font-size:13px;color:var(--muted);white-space:nowrap}
+.flash{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 26px;gap:12px}
+.flash .word{font-family:var(--font-display);font-size:clamp(28px,4.6vw,40px);font-weight:700;letter-spacing:0}
+.flash .translit{color:var(--muted);font-family:var(--font-mono);font-size:15px}
+.flash .hint{color:var(--muted);font-size:14px;max-width:420px}
+.flash .answer{font-size:24px;font-weight:700;color:#fff;opacity:0;transform:translateY(8px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.flash.revealed .answer{opacity:1;transform:none}
+.flash .example{font-size:14.5px;color:var(--muted);font-style:italic;opacity:0;transition:opacity .3s var(--ease) .08s}
+.flash.revealed .example{opacity:1}
+.speak-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--raise);border:1px solid var(--line2);transition:transform .15s var(--ease),background-color .15s}
+.speak-btn:hover{transform:scale(1.07);background:#262626}
+.speak-btn .ic{width:20px;height:20px;color:#d4d4d4}
+.grade-row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:16px}
+.grade{padding:13px 6px;border-radius:var(--r-md);font-weight:700;font-size:13.5px;border:1px solid var(--line2);background:var(--raise);transition:transform .15s var(--ease),background-color .15s var(--ease)}
+.grade:hover{transform:translateY(-2px);background:#262626}
+.grade small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:3px;font-family:var(--font-mono)}
+.grade.g0{color:#8a8a8a;border-style:dashed}
+.grade.g1{color:#a3a3a3}
+.grade.g2{color:#d4d4d4}
+.grade.g3{color:#fff;border-color:rgba(255,255,255,.45)}
+.kbd-hint{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;border:1px solid var(--line2);background:var(--raise);font:500 11px/1 var(--font-mono);color:var(--muted)}
+.opts{display:grid;gap:10px;margin-top:18px;width:100%}
+.opt{padding:14px 18px;border-radius:var(--r-md);border:1px solid var(--line2);background:var(--raise);text-align:left;font-size:15.5px;font-weight:500;transition:transform .15s var(--ease),border-color .15s,background-color .15s}
+.opt:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(255,255,255,.5)}
+.opt.right{border-color:#fff;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
+.opt.wrong{border-color:#6b6b6b;background:rgba(255,255,255,.03);color:#8a8a8a;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.type-row{display:flex;gap:10px;margin-top:18px;width:100%}
+.type-row input{flex:1;min-width:0;padding:13px 16px;border-radius:var(--r-md);border:1px solid var(--line2);background:var(--raise);font-size:16px}
+.type-row input:focus{outline:2px solid #fff;outline-offset:0}
+.feedback{margin-top:12px;font-size:14.5px;font-weight:600;min-height:22px}
+.feedback.ok{color:#fff}
+.feedback.no{color:#a3a3a3}
+.tense-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tense-card{padding:16px}
+.tense-card .formula{font-family:var(--font-mono);font-size:12.5px;color:#d4d4d4;margin:8px 0 6px}
+.tense-card .ex{font-size:13.5px;color:var(--muted);font-style:italic}
+.tense-card .lvl{position:absolute;top:14px;right:14px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--raise);color:var(--muted);letter-spacing:.05em}
+.rule{background:var(--raise);border-left:3px solid #fff;padding:14px 16px;border-radius:0 var(--r-md) var(--r-md) 0;margin:14px 0;font-size:14.5px}
+.marker-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.marker-chips span{padding:5px 11px;border-radius:99px;background:var(--raise);border:1px solid var(--line);font-size:12.5px;font-family:var(--font-mono);color:#d4d4d4}
+table.forms{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+table.forms th,table.forms td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+table.forms th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+table.forms td:first-child{color:var(--muted);white-space:nowrap}
+.say-card{text-align:center;padding:30px 24px}
+.say-phrase{font-family:var(--font-display);font-size:clamp(18px,2.8vw,24px);font-weight:500;margin:10px 0 4px}
+.say-ru{color:var(--muted);font-size:14.5px;margin-bottom:20px}
+.mic-big{width:84px;height:84px;border-radius:50%;margin:6px auto;display:grid;place-items:center;background:#fff;color:#000;transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+.mic-big:hover{transform:scale(1.05)}
+.mic-big .ic{width:34px;height:34px}
+.mic-big.rec{animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 0 20px rgba(255,255,255,0)}}
+.say-result{margin-top:18px;font-size:16px;min-height:26px}
+.say-score{display:inline-flex;gap:4px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.say-score .w{padding:3px 7px;border-radius:6px;font-weight:600}
+.say-score .w.hit{background:rgba(255,255,255,.14);color:#fff}
+.say-score .w.miss{background:rgba(255,255,255,.04);color:#7a7a7a;text-decoration:line-through}
+.say-note{color:var(--muted);font-size:12.5px;margin-top:14px}
+.reader-text{font-size:17.5px;line-height:1.85}
+.reader-text .w{cursor:pointer;border-radius:4px;padding:0 1px;transition:background-color .12s}
+.reader-text .w:hover{background:#262626;color:#fff}
+.reader-text .w.saved{border-bottom:2px solid #fff}
+.word-pop{position:fixed;z-index:60;background:var(--raise);border:1px solid var(--line2);border-radius:var(--r-md);padding:13px 16px;box-shadow:0 12px 40px -8px rgba(0,0,0,.7);max-width:270px;font-size:14px}
+.word-pop b{font-size:16px}
+.word-pop .tr{color:#fff;font-weight:600;margin:2px 0 8px}
+.dialog-line{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+.dialog-line .who{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--raise);border:1px solid var(--line2)}
+.dialog-line.me .who{background:#fff;color:#000}
+.dialog-line .bubble{background:var(--raise);border:1px solid var(--line);padding:11px 15px;border-radius:var(--r-md);font-size:15px}
+.dialog-line .bubble small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.dialog-line.hidden-line .bubble{filter:blur(6px);cursor:pointer;user-select:none}
+.badge-row{display:flex;flex-wrap:wrap;gap:10px}
+.badge{display:flex;align-items:center;gap:9px;padding:10px 15px;border-radius:var(--r-md);background:var(--raise);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.badge .ic{width:18px;height:18px;color:#fff}
+.badge.locked{opacity:.4}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--raise);border:1px solid rgba(255,255,255,.3);padding:12px 20px;border-radius:var(--r-md);font-weight:600;font-size:14px;opacity:0;pointer-events:none;z-index:80;transition:opacity .3s var(--ease),transform .3s var(--ease);box-shadow:0 12px 40px -8px rgba(0,0,0,.7)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:861px){.toast{bottom:30px}}
+.empty{text-align:center;color:var(--muted);padding:40px 20px}
+.empty .ic{width:38px;height:38px;margin-bottom:10px;color:var(--line2)}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13.5px;font-weight:600;margin-bottom:16px;padding:6px 10px;border-radius:8px;transition:color .15s,background-color .15s}
+.back-link:hover{color:var(--ink);background:var(--raise)}
+.back-link .ic{width:15px;height:15px;transform:rotate(180deg)}
+.hero-glow{position:relative;overflow:hidden}
+.hero-glow::before{content:"";position:absolute;inset:-40% -20% auto;height:120%;pointer-events:none;background:radial-gradient(55% 50% at 25% 15%,rgba(255,255,255,.07),transparent 70%),radial-gradient(45% 45% at 80% 25%,rgba(255,255,255,.05),transparent 70%)}
+.hero-glow>*{position:relative}
+#home-headline{font-family:var(--font-display);font-size:clamp(19px,2.8vw,25px)!important;line-height:1.25}
+.daily-plan{display:grid;gap:10px}
+.plan-item{display:flex;align-items:center;gap:13px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);width:100%;text-align:left;transition:transform .18s var(--ease),border-color .18s}
+.plan-item:hover{transform:translateY(-2px);border-color:var(--line2)}
+.plan-item .pic{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--raise)}
+.plan-item .pic .ic{width:20px;height:20px;color:#d4d4d4}
+.plan-item .tx{flex:1;min-width:0}
+.plan-item .tx b{display:block;font-size:15px}
+.plan-item .tx span{font-size:12.5px;color:var(--muted)}
+.plan-item .go{color:var(--muted)}
+.plan-item.done .pic{background:rgba(255,255,255,.12)}
+.plan-item.done .pic .ic{color:#fff}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К основному содержимому</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18V5a1 1 0 0 1 1-1h5a3 3 0 0 1 3 3 3 3 0 0 1 3-3h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4a1 1 0 0 1-1-1Z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-6 4 3 5-8"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4-4 6-4 10a4 4 0 0 0 8 0c0-1-.5-2-1-3 2 1 4 3 4 6a7 7 0 0 1-14 0c0-5 5-7 7-13Z"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 4h1"/><path d="M17 6h3a2 2 0 0 1-2 4h-1"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3 6.6 7 .9-5.2 4.8 1.4 7-6.2-3.6L5.8 21l1.4-7L2 9.5l7-.9L12 2Z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 14 8-14 8V4Z"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 0 7 4.5v.55A3.5 3.5 0 0 0 4.5 8.5c0 .74.23 1.43.62 2A3.5 3.5 0 0 0 3.5 13.5 3.5 3.5 0 0 0 6 16.87V17.5A2.5 2.5 0 0 0 8.5 20a2.5 2.5 0 0 0 2.5-2.5v-13A2.5 2.5 0 0 0 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 1 17 4.5v.55a3.5 3.5 0 0 1 2.5 3.45c0 .74-.23 1.43-.62 2a3.5 3.5 0 0 1 1.62 3 3.5 3.5 0 0 1-2.5 3.37v.63a2.5 2.5 0 0 1-2.5 2.5 2.5 2.5 0 0 1-2.5-2.5v-13A2.5 2.5 0 0 1 14.5 2Z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-2.9-.36-4.13-1L3 20l1-5.37A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<div class="app">
+  <nav class="side" aria-label="Основная навигация">
+    <div class="logo"><span class="dot" aria-hidden="true">T</span>Tongue</div>
+    <button class="nav-btn" data-nav="home" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Сегодня</button>
+    <button class="nav-btn" data-nav="words"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Слова</button>
+    <button class="nav-btn" data-nav="tenses"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Времена</button>
+    <button class="nav-btn" data-nav="speaking"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Речь</button>
+    <button class="nav-btn" data-nav="listening"><svg class="ic" aria-hidden="true"><use href="#i-headphones"/></svg>Аудирование</button>
+    <button class="nav-btn" data-nav="reading"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Чтение</button>
+    <button class="nav-btn" data-nav="progress"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Прогресс</button>
+    <div class="side-foot">Учи по 15 минут в день.<br>Регулярность важнее объёма.</div>
+  </nav>
+
+  <main class="main" id="main">
+    <div class="wrap">
+      <header class="topline">
+        <div class="greet"><h1 id="greet-title">Привет, Артём</h1><p id="greet-sub">План на сегодня готов</p></div>
+        <span class="stat-chip streak" title="Дней подряд"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><span class="num" id="st-streak">0</span></span>
+        <span class="stat-chip xp" title="Опыт за всё время"><svg class="ic" aria-hidden="true"><use href="#i-zap"/></svg><span class="num" id="st-xp">0</span>&nbsp;XP</span>
+        <span class="stat-chip due" title="Слов ждут повторения"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg><span class="num" id="st-due">0</span></span>
+      </header>
+
+      <!-- ГЛАВНАЯ -->
+      <section class="screen on" id="scr-home" aria-label="Сегодня">
+        <div class="card hero-glow" style="margin-bottom:16px">
+          <p class="eyebrow">Твой день</p>
+          <h2 style="margin-bottom:8px" id="home-headline">15 минут — и английский двинется вперёд</h2>
+          <p class="sub" style="max-width:520px">Слова повторяются ровно тогда, когда мозг начинает их забывать. Времена — через живые примеры и тренажёр. Речь — вслух, с проверкой произношения.</p>
+          <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" data-go="words"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Начать повторение</button>
+            <button class="btn ghost" data-go="speaking">Разговорить язык</button>
+          </div>
+        </div>
+        <h2 class="section-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>План на сегодня</h2>
+        <div class="daily-plan" id="daily-plan"></div>
+        <h2 class="section-title"><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>Фишки, которые работают</h2>
+        <div class="grid cols2">
+          <button class="card" data-go="words"><h3><svg class="ic" aria-hidden="true"><use href="#i-brain"/></svg>Интервальные повторения</h3><p class="sub">Как в Anki: каждое слово возвращается через растущие интервалы — 1 день, 3 дня, неделя… Ты повторяешь только то, что вот-вот забудешь.</p></button>
+          <button class="card" data-go="reading"><h3><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Чтение с кликом по слову</h3><p class="sub">Как в LingQ: читаешь живой текст, жмёшь на незнакомое слово — перевод и мгновенно в твою колоду повторений.</p></button>
+          <button class="card" data-go="speaking"><h3><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Проверка произношения</h3><p class="sub">Как в ELSA: говоришь фразу в микрофон, сайт распознаёт речь и подсвечивает слова, которые не прозвучали.</p></button>
+          <button class="card" data-go="tenses"><h3><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Все 12 времён насквозь</h3><p class="sub">Формула, маркеры, живые примеры и тренажёр на каждое время — от Present Simple до Future Perfect Continuous.</p></button>
+        </div>
+      </section>
+
+      <!-- СЛОВА -->
+      <section class="screen" id="scr-words" aria-label="Слова">
+        <div id="words-menu">
+          <h2 class="section-title" style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Словарный тренажёр</h2>
+          <div class="grid cols2" style="margin-bottom:14px">
+            <div class="card">
+              <h3><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Повторение <span class="num" id="due-badge" style="color:#d4d4d4"></span></h3>
+              <p class="sub" style="margin-bottom:14px">Карточки, которые подошли по расписанию забывания. Оценивай честно — алгоритм подстроится.</p>
+              <button class="btn" id="btn-review">Повторять</button>
+            </div>
+            <div class="card">
+              <h3><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>Новые слова</h3>
+              <p class="sub" style="margin-bottom:14px">10 новых слов из частотного списка. Знакомство с озвучкой и примером, потом самооценка.</p>
+              <button class="btn ghost" id="btn-new">Учить новое</button>
+            </div>
+          </div>
+          <div class="grid cols2">
+            <div class="card">
+              <h3><svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg>Обратный перевод</h3>
+              <p class="sub" style="margin-bottom:14px">Видишь русское слово — пишешь английское. Самый честный способ проверить память.</p>
+              <button class="btn ghost" id="btn-typing">Печатать ответы</button>
+            </div>
+            <div class="card">
+              <h3><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg>Моя колода</h3>
+              <p class="sub" style="margin-bottom:14px">Все слова, которые ты учишь: статус и дата следующего повторения. Слова из чтения попадают сюда.</p>
+              <button class="btn ghost" id="btn-deck">Открыть колоду</button>
+            </div>
+          </div>
+        </div>
+        <div id="words-trainer" hidden>
+          <button class="back-link" id="tr-back"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>К меню слов</button>
+          <div class="trainer">
+            <div class="tr-top"><div class="bar"><i id="tr-bar" style="width:0%"></i></div><span class="tr-count num" id="tr-count">0 / 0</span></div>
+            <div class="card flash" id="flash">
+              <div class="word" id="fl-word" translate="no">—</div>
+              <div class="translit" id="fl-translit"></div>
+              <button class="speak-btn" id="fl-speak" aria-label="Произнести слово"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button>
+              <div class="answer" id="fl-answer" translate="no"></div>
+              <div class="example" id="fl-example" translate="no"></div>
+              <div class="hint" id="fl-hint">Вспомни перевод, затем открой ответ</div>
+              <div class="type-row" id="fl-type" hidden>
+                <input type="text" id="fl-input" placeholder="Напиши по-английски…" autocomplete="off" spellcheck="false" aria-label="Перевод слова">
+                <button class="btn small" id="fl-check">Проверить</button>
+              </div>
+              <div class="feedback" id="fl-feedback" aria-live="polite"></div>
+            </div>
+            <button class="btn" id="fl-reveal" style="width:100%;margin-top:14px">Показать ответ</button>
+            <div class="grade-row" id="grade-row" hidden>
+              <button class="grade g0" data-g="0">Снова<small>&lt; 1 мин</small></button>
+              <button class="grade g1" data-g="1">Трудно<small id="gi1">1 дн</small></button>
+              <button class="grade g2" data-g="2">Хорошо<small id="gi2">3 дн</small></button>
+              <button class="grade g3" data-g="3">Легко<small id="gi3">7 дн</small></button>
+            </div>
+            <p class="kbd-hint" id="kbd-hint"><kbd>Пробел</kbd> — ответ, <kbd>1</kbd>–<kbd>4</kbd> — оценка</p>
+          </div>
+        </div>
+        <div id="words-deck" hidden>
+          <button class="back-link" id="deck-back"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>К меню слов</button>
+          <h2 class="section-title" style="margin-top:0">Моя колода <span class="num" id="deck-count" style="color:var(--muted);font-size:15px"></span></h2>
+          <div id="deck-list"></div>
+        </div>
+      </section>
+
+      <!-- ВРЕМЕНА -->
+      <section class="screen" id="scr-tenses" aria-label="Времена">
+        <div id="tense-list-view">
+          <h2 class="section-title" style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>12 времён английского</h2>
+          <p class="sub" style="margin-bottom:18px;max-width:600px">Не зубри таблицы — открывай время, читай, когда оно используется, и сразу проверяй себя в тренажёре.</p>
+          <div class="tense-grid" id="tense-grid"></div>
+        </div>
+        <div id="tense-detail-view" hidden>
+          <button class="back-link" id="tense-back"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>Все времена</button>
+          <div class="tense-detail" id="tense-detail"></div>
+        </div>
+      </section>
+
+      <!-- РЕЧЬ -->
+      <section class="screen" id="scr-speaking" aria-label="Речь">
+        <h2 class="section-title" style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Речевой тренажёр</h2>
+        <p class="sub" style="margin-bottom:16px;max-width:620px">Послушай фразу, повтори вслух. Распознавание речи сравнит твой вариант с оригиналом и подсветит проблемные слова. Работает в Chrome и Edge.</p>
+        <div class="card say-card">
+          <p class="eyebrow" id="say-topic">Разговорные фразы</p>
+          <div class="say-phrase" id="say-phrase" translate="no">—</div>
+          <div class="say-ru" id="say-ru"></div>
+          <div style="display:flex;justify-content:center;gap:14px;align-items:center">
+            <button class="speak-btn" id="say-listen" aria-label="Прослушать фразу"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button>
+            <button class="mic-big" id="say-mic" aria-label="Записать произношение"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+            <button class="speak-btn" id="say-next" aria-label="Следующая фраза"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+          <div class="say-result" id="say-result" aria-live="polite"></div>
+          <div class="say-score" id="say-score"></div>
+          <p class="say-note" id="say-note">Нажми на микрофон и произнеси фразу целиком</p>
+        </div>
+        <h2 class="section-title"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Диалоги-сценки</h2>
+        <p class="sub" style="margin-bottom:14px">Прочитай реплику собеседника, ответь сам вслух, потом открой эталонный ответ и прослушай диалог целиком.</p>
+        <div class="card" id="dialog-card"></div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button class="btn ghost small" id="dlg-reveal">Показать мой ответ</button>
+          <button class="btn ghost small" id="dlg-next">Другая сценка</button>
+        </div>
+      </section>
+
+      <!-- АУДИРОВАНИЕ -->
+      <section class="screen" id="scr-listening" aria-label="Аудирование">
+        <h2 class="section-title" style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-headphones"/></svg>Аудирование</h2>
+        <p class="sub" style="margin-bottom:16px;max-width:620px">Слушай предложение и собери его из слов. Скорость можно замедлить. Здесь тренируются все 12 времён на слух.</p>
+        <div class="card">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+            <button class="btn" id="ls-play"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg>Прослушать</button>
+            <button class="btn ghost small" id="ls-slow">Медленно</button>
+            <span class="tr-count num" id="ls-count" style="margin-left:auto"></span>
+          </div>
+          <div id="ls-answer" style="min-height:52px;padding:12px 14px;border-radius:var(--r-md);border:1px dashed var(--line2);display:flex;flex-wrap:wrap;gap:8px;align-items:center" aria-live="polite"></div>
+          <p class="eyebrow" style="margin:16px 0 8px">Слова</p>
+          <div id="ls-bank" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+          <div class="feedback" id="ls-feedback" aria-live="polite"></div>
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="btn" id="ls-check">Проверить</button>
+            <button class="btn ghost" id="ls-next">Следующее</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЧТЕНИЕ -->
+      <section class="screen" id="scr-reading" aria-label="Чтение">
+        <h2 class="section-title" style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Чтение с переводом по клику</h2>
+        <p class="sub" style="margin-bottom:16px;max-width:620px">Жми на любое слово — увидишь перевод и добавишь его в колоду повторений одним нажатием. Сохранённые слова подчёркнуты.</p>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="story-tabs"></div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <h3 id="story-title" style="margin:0;flex:1;min-width:0"></h3>
+            <button class="speak-btn" id="story-listen" aria-label="Прослушать текст"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg></button>
+          </div>
+          <div class="reader-text" id="story-text" translate="no"></div>
+        </div>
+      </section>
+
+      <!-- ПРОГРЕСС -->
+      <section class="screen" id="scr-progress" aria-label="Прогресс">
+        <h2 class="section-title" style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Твой прогресс</h2>
+        <div class="grid cols2" style="margin-bottom:16px">
+          <div class="card"><p class="eyebrow">Слов изучено</p><div class="num" style="font-size:34px;font-weight:700" id="pg-words">0</div><p class="sub">из 166 в базовой колоде</p><div class="bar" style="margin-top:10px"><i id="pg-words-bar" style="width:0%"></i></div></div>
+          <div class="card"><p class="eyebrow">Серия дней</p><div class="num" style="font-size:34px;font-weight:700" id="pg-streak">0</div><p class="sub" id="pg-best">Рекорд: 0</p></div>
+          <div class="card"><p class="eyebrow">Опыт</p><div class="num" style="font-size:34px;font-weight:700" id="pg-xp">0</div><p class="sub">XP начисляется за каждое действие</p></div>
+          <div class="card"><p class="eyebrow">Точность речи</p><div class="num" style="font-size:34px;font-weight:700" id="pg-speech">—</div><p class="sub">средний процент распознанных слов</p></div>
+        </div>
+        <h2 class="section-title"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg>Достижения</h2>
+        <div class="badge-row" id="badges"></div>
+        <h2 class="section-title"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>Активность за 2 недели</h2>
+        <div class="card"><div id="heatmap" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+        <div style="margin-top:22px"><button class="btn ghost small" id="btn-reset">Сбросить весь прогресс</button></div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="tabbar" aria-label="Мобильная навигация">
+    <button class="nav-btn" data-nav="home" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Сегодня</button>
+    <button class="nav-btn" data-nav="words"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Слова</button>
+    <button class="nav-btn" data-nav="tenses"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Времена</button>
+    <button class="nav-btn" data-nav="speaking"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Речь</button>
+    <button class="nav-btn" data-nav="progress"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Прогресс</button>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="extend.js"></script>
+<script src="fix-words.js"></script>
+</body>
+</html>
